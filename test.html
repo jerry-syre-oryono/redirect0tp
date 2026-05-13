@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mak@k · universal login · split</title>
+    <link rel="icon" type="image/png" href="Mak-logo.png">
+    <!-- Tailwind + Font Awesome 6 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* base & reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            zoom: 0.8;
+            background-image: linear-gradient(rgba(6, 78, 59, 0.45), rgba(6, 78, 59, 0.45)), url('makerere_university_tower-1 (1).jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            font-family: 'Inter', system-ui, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: stretch;
+        }
+
+        /* 3D button (exactly from template) */
+        .btn-3d {
+            position: relative;
+            transform-style: preserve-3d;
+            transition: all 0.15s ease;
+            box-shadow: 0 8px 0 rgba(5, 150, 105, 0.4), 0 4px 12px rgba(5, 150, 105, 0.15);
+        }
+
+        .btn-3d:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 rgba(5, 150, 105, 0.4), 0 6px 16px rgba(5, 150, 105, 0.2);
+        }
+
+        /* small 3d for reset (hidden but functional) */
+        .btn-3d-sm {
+            box-shadow: 0 5px 0 rgba(5, 150, 105, 0.2), 0 4px 10px rgba(0, 0, 0, 0.05);
+            transition: all 0.12s;
+        }
+
+        .btn-3d-sm:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(5, 150, 105, 0.2), 0 6px 12px rgba(0, 0, 0, 0.02);
+        }
+
+        /* green focus ring */
+        .green-focus-ring:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2), 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* screenshot input style */
+        .screenshot-input {
+            background-color: #f9fafb;
+            border: 1px solid #d1d5db;
+            border-radius: 1.2rem;
+            padding: 1rem 1.2rem;
+            width: 100%;
+            font-size: 1rem;
+            transition: 0.15s;
+        }
+
+        .screenshot-input:focus {
+            border-color: #10b981;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+            outline: none;
+        }
+
+        /* checkbox style */
+        .custom-checkbox {
+            accent-color: #10b981;
+            width: 1.1rem;
+            height: 1.1rem;
+            border-radius: 0.25rem;
+        }
+
+        /* spinner (from template) */
+        .spinner {
+            border: 3px solid rgba(16, 185, 129, 0.2);
+            border-top: 3px solid #eef3f1;
+            border-radius: 50%;
+            width: 1.2rem;
+            height: 1.2rem;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* help link style */
+        .help-link {
+            color: #059669;
+            font-weight: 500;
+            text-decoration: underline dotted rgba(16, 185, 129, 0.5);
+            transition: color 0.2s;
+        }
+
+        .help-link:hover {
+            color: #064e3b;
+            text-decoration: underline solid #10b981;
+        }
+
+        /* left panel animated bg (exactly from template) */
+        .animated-svg-bg {
+            background: radial-gradient(circle at 30% 40%, rgba(36, 174, 108, 0.7), rgba(210, 250, 235, 0.207));
+            position: relative;
+            overflow: hidden;
+        }
+
+        .animated-svg-bg svg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        .drift-circle {
+            animation: drift 18s infinite alternate ease-in-out;
+        }
+
+        @keyframes drift {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(8%, 6%) scale(1.1);
+            }
+        }
+
+        .drift-reverse {
+            animation: driftReverse 22s infinite alternate ease-in-out;
+        }
+
+        @keyframes driftReverse {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(-7%, 9%) scale(1.2);
+            }
+        }
+
+        /* right panel glass (same as template) */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px) saturate(180%);
+            -webkit-backdrop-filter: blur(12px) saturate(180%);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), inset 0 1px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        /* mobile: right panel becomes transparent, glass panel centered */
+        @media (max-width: 768px) {
+            .right-panel {
+                background: transparent !important;
+                width: 100%;
+                min-height: 100vh;
+                height: 100%;
+                flex: 1;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 1rem;
+            }
+
+            .glass-panel {
+                width: 100%;
+                max-width: 460px;
+                background: rgba(255, 255, 255, 0.85);
+                backdrop-filter: blur(16px);
+                margin: 0 auto;
+            }
+
+            .left-panel {
+                display: none;
+                /* hidden on mobile */
+            }
+        }
+
+        /* particle canvas styling */
+        #particleCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ensure glass panel content is above canvas */
+        .glass-panel {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* header exactly like screenshot */
+        .screenshot-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .screenshot-header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1f2937;
+            line-height: 1.2;
+        }
+
+        .screenshot-header .univ {
+            color: #064e3b;
+        }
+
+        .screenshot-header .sub {
+            font-size: 0.7rem;
+            letter-spacing: 0.15em;
+            color: #4b5563;
+            text-transform: uppercase;
+            margin-top: 0.1rem;
+        }
+
+        input[readonly] {
+            color: #1f2937;
+            background-color: #f3f4f6;
+            cursor: default;
+            border-color: #e5e7eb;
+        }
+
+        .btn-loading {
+            pointer-events: none;
+            opacity: 0.9;
+        }
+
+        /* validation shake animation */
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            10%,
+            50%,
+            90% {
+                transform: translateX(-6px);
+            }
+
+            30%,
+            70% {
+                transform: translateX(6px);
+            }
+        }
+
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        /* error state for inputs */
+        .input-error {
+            border-color: #ef4444 !important;
+            background-color: #fef2f2 !important;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15) !important;
+        }
+
+        .input-error:focus {
+            border-color: #ef4444 !important;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25) !important;
+        }
+
+        /* warning text below field */
+        .field-warning {
+            color: #ef4444;
+            font-size: 0.78rem;
+            margin-top: 0.35rem;
+            margin-left: 0.25rem;
+            display: none;
+            align-items: center;
+            gap: 0.3rem;
+            font-weight: 500;
+        }
+
+        .field-warning.visible {
+            display: flex;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex">
+    <!-- split container: column on mobile, row on desktop -->
+    <div class="flex flex-col md:flex-row w-full min-h-screen" style="flex:1;">
+
+
+
+        <!-- RIGHT PANEL - with particle canvas background and glass card -->
+        <div class="right-panel w-full md:w-1/2 flex items-center justify-center p-4 md:p-6 bg-transparent md:bg-white/20 order-2 md:order-none relative min-h-screen"
+            style="flex:1;">
+
+            <!-- Animated particle canvas background (exactly from original template) -->
+            <canvas id="particleCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+            <!-- glass card (screenshot fields + exact header) -->
+            <div class="glass-panel w-full max-w-md p-6 md:p-8 text-gray-800 shadow-2xl relative z-10">
+
+                <!-- HEADER EXACTLY LIKE SCREENSHOT: MAKERERE UNIVERSITY + universal log in -->
+                <div class="screenshot-header">
+                    <img src="Mak-logo.png" alt="Mak crest" class="w-20 h-20 object-contain"
+                        onerror="this.style.display='none'">
+                    <div>
+                        <h1>MAKERERE <span class="univ">UNIVERSITY</span></h1>
+                        <p class="sub">Universal log in</p>
+                    </div>
+                </div>
+
+                <!-- Email field -->
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1.5 ml-1 flex items-center gap-2">
+                        <i class="fa-regular fa-envelope text-emerald-600"></i> Email address
+                    </label>
+                    <input type="email" id="emailField" placeholder="Enter your email"
+                        class="screenshot-input green-focus-ring">
+                    <div class="field-warning" id="emailWarning">
+                        <i class="fa-solid fa-triangle-exclamation"></i> Please enter your email address
+                    </div>
+                </div>
+
+                <!-- Password field -->
+                <div class="mb-5">
+                    <label class="block text-sm font-medium text-gray-700 mb-1.5 ml-1 flex items-center gap-2">
+                        <i class="fa-solid fa-lock text-emerald-600"></i> Password
+                    </label>
+                    <input type="password" placeholder="Enter your password" class="screenshot-input green-focus-ring"
+                        id="passwordField">
+                    <div class="field-warning" id="passwordWarning">
+                        <i class="fa-solid fa-triangle-exclamation"></i> Please enter your password
+                    </div>
+                </div>
+
+                <!-- SIGN IN button (3D from template) -->
+                <div class="mt-2 relative group">
+                    <button id="signinBtn"
+                        class="btn-3d w-full bg-gradient-to-b from-[#10b981] to-[#059669] text-white text-xl font-bold py-4 rounded-2xl border border-[#10b981]/40 tracking-widest uppercase shadow-emerald-500/20 flex items-center justify-center gap-3 transition-all">
+                        <span id="signinText">SIGN IN</span>
+                        <span id="signinLoader" class="spinner hidden"></span>
+                        <i
+                            class="fa-regular fa-paper-plane text-white text-xl group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                </div>
+
+                <!-- checkbox + label (exact screenshot) -->
+                <div class="flex items-start gap-3 mt-6">
+                    <input type="checkbox" id="publicCheckbox" class="custom-checkbox mt-1">
+                    <label for="publicCheckbox" class="text-sm text-gray-700 leading-relaxed select-none">
+                        <span class="font-medium">I'm using a public or shared computer</span><br>
+                        <span class="text-xs text-gray-500">Clear my previous content for this service</span>
+                    </label>
+                </div>
+
+                <!-- Forgot Password? + Help & Support line (exact) -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mt-8 pt-4 border-t border-gray-200">
+                    <a href="https://sso.mak.ac.ug" class="help-link text-sm flex items-center gap-1"><i
+                            class="fa-regular fa-circle-question"></i> Forgot Password?</a>
+                    <a href="https://support.mak.ac.ug" class="help-link text-sm flex items-center gap-1"><i
+                            class="fa-solid fa-life-ring"></i>
+                        Help & Support</a>
+                </div>
+
+                <!-- hidden reset button (to keep functionality from template, not visible) -->
+                <div class="hidden">
+                    <button id="resetBtn">reset</button>
+                </div>
+
+                <!-- footer (barely visible) -->
+                <div class="mt-5 text-center text-xs text-gray-400 border-t border-gray-100 pt-3 italic">
+                    We build for the future.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Particle animation script (exactly from original template) -->
+    <script>
+        class Particle {
+            constructor(x, y, canvas) {
+                this.x = x;
+                this.y = y;
+                this.canvas = canvas;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = (Math.random() - 0.5) * 1.5;
+                this.speedY = (Math.random() - 0.5) * 1.5;
+                this.opacity = Math.random() * 0.5 + 0.5;
+                this.pulsePhase = Math.random() * Math.PI * 2;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x < 0) this.x = this.canvas.width;
+                if (this.x > this.canvas.width) this.x = 0;
+                if (this.y < 0) this.y = this.canvas.height;
+                if (this.y > this.canvas.height) this.y = 0;
+                this.pulsePhase += 0.02;
+                this.opacity = Math.sin(this.pulsePhase) * 0.25 + 0.85;
+            }
+            draw(ctx) {
+                ctx.fillStyle = `rgba(6, 78, 59, ${this.opacity})`;
+                ctx.shadowColor = 'transparent';
+                ctx.shadowBlur = 0;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationId;
+
+        function resizeCanvas() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+        }
+
+        function initParticles() {
+            particles = [];
+            const particleCount = Math.floor((canvas.width * canvas.height) / 12000);
+            for (let i = 0; i < particleCount; i++) {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height;
+                particles.push(new Particle(x, y, canvas));
+            }
+        }
+
+        function drawConnections() {
+            ctx.strokeStyle = 'rgba(6, 78, 59, 0.5)';
+            ctx.lineWidth = 1.5;
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < 150) {
+                        const opacity = (1 - distance / 150) * 0.4;
+                        ctx.strokeStyle = `rgba(6, 78, 59, ${opacity})`;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw(ctx);
+            }
+            drawConnections();
+            animationId = requestAnimationFrame(animate);
+        }
+
+        // Initialize when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                resizeCanvas();
+                initParticles();
+                animate();
+            });
+        } else {
+            resizeCanvas();
+            initParticles();
+            animate();
+        }
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            initParticles();
+        });
+    </script>
+
+    <!-- interactive simulation (3D loading, etc.) -->
+    <script>
+        (function () {
+            const signinBtn = document.getElementById('signinBtn');
+            const signinText = document.getElementById('signinText');
+            const signinLoader = document.getElementById('signinLoader');
+            const emailField = document.getElementById('emailField');
+            const passwordField = document.getElementById('passwordField');
+            const emailWarning = document.getElementById('emailWarning');
+            const passwordWarning = document.getElementById('passwordWarning');
+
+            // Clear error state on input
+            function clearError(field, warning) {
+                field.addEventListener('input', function () {
+                    field.classList.remove('input-error', 'shake');
+                    warning.classList.remove('visible');
+                });
+            }
+            if (emailField && emailWarning) clearError(emailField, emailWarning);
+            if (passwordField && passwordWarning) clearError(passwordField, passwordWarning);
+
+            function showError(field, warning) {
+                field.classList.add('input-error', 'shake');
+                warning.classList.add('visible');
+                // Remove shake class after animation so it can re-trigger
+                field.addEventListener('animationend', function handler() {
+                    field.classList.remove('shake');
+                    field.removeEventListener('animationend', handler);
+                });
+            }
+
+            if (signinBtn) {
+                signinBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+
+                    // --- VALIDATION ---
+                    let hasError = false;
+                    const emailVal = emailField ? emailField.value.trim() : '';
+                    const passVal = passwordField ? passwordField.value.trim() : '';
+
+                    if (!emailVal) {
+                        showError(emailField, emailWarning);
+                        hasError = true;
+                    }
+                    if (!passVal) {
+                        showError(passwordField, passwordWarning);
+                        hasError = true;
+                    }
+                    if (hasError) return; // stop here, don't submit
+
+                    // --- LOADING STATE ---
+                    signinBtn.classList.add('btn-loading', 'opacity-80');
+                    signinText.textContent = 'SIGNING IN';
+                    signinLoader.classList.remove('hidden');
+                    signinBtn.style.pointerEvents = 'none';
+
+                    // Simulate auth delay, then redirect
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 2000);
+                });
+            }
+
+            // interactive links — show spinner then navigate
+            document.querySelectorAll('.help-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const href = link.getAttribute('href');
+                    const icon = link.querySelector('i');
+                    if (icon) {
+                        icon.classList.remove('fa-regular', 'fa-solid', 'fa-circle-question', 'fa-life-ring');
+                        icon.classList.add('fa-solid', 'fa-spinner', 'fa-spin-pulse');
+                    }
+                    // Navigate after brief spinner animation
+                    setTimeout(() => {
+                        if (href && href !== '#') {
+                            window.open(href, '_blank');
+                        }
+                    }, 700);
+                });
+            });
+
+            // tiny checkbox interaction
+            const chk = document.getElementById('publicCheckbox');
+            if (chk) {
+                chk.addEventListener('change', function () {
+                    const label = document.querySelector('label[for="publicCheckbox"]');
+                    if (label) {
+                        label.style.transition = 'color 0.2s';
+                        label.style.color = '#047857';
+                        setTimeout(() => label.style.color = '', 200);
+                    }
+                });
+            }
+        })();
+    </script>
+</body>
+
+</html>

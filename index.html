@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTP verification</title>
+    <link rel="icon" type="image/png" href="Mak-logo.png">
+    <!-- Tailwind + Font Awesome 6 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            zoom: 0.8;
+            background-image: linear-gradient(rgba(6, 78, 59, 0.4), rgba(6, 78, 59, 0.4)), url('makerere_university_tower-1 (1).jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* custom 3D button press */
+        .btn-3d {
+            position: relative;
+            transform-style: preserve-3d;
+            transition: all 0.15s ease;
+            box-shadow: 0 8px 0 rgba(5, 150, 105, 0.4), 0 4px 12px rgba(5, 150, 105, 0.15);
+        }
+
+        .btn-3d:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 rgba(5, 150, 105, 0.4), 0 6px 16px rgba(5, 150, 105, 0.2);
+        }
+
+        /* glass background (used on right panel) */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px) saturate(180%);
+            -webkit-backdrop-filter: blur(12px) saturate(180%);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), inset 0 1px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        /* green glow for focus */
+        .green-focus-ring:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2), 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* spinner */
+        .spinner {
+            border: 3px solid rgba(16, 185, 129, 0.2);
+            border-top: 3px solid #eef3f1;
+            border-radius: 50%;
+            width: 1.2rem;
+            height: 1.2rem;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .otp-input {
+            background: rgba(245, 245, 245, 0.8);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #064e3b;
+            transition: all 0.2s;
+        }
+
+        .otp-input:focus {
+            border-color: #10b981;
+            background: rgba(240, 250, 245, 0.95);
+        }
+
+        .need-help-link {
+            color: #059669;
+            text-decoration: underline dotted rgba(16, 185, 129, 0.6);
+            transition: color 0.2s;
+        }
+
+        .need-help-link:hover {
+            color: #064e3b;
+            text-decoration: underline solid #10b981;
+        }
+
+        .btn-loading {
+            pointer-events: none;
+            opacity: 0.9;
+        }
+
+        /* animated svg background for left panel */
+        .animated-svg-bg {
+            background: radial-gradient(circle at 30% 40%, rgba(36, 174, 108, 0.7), rgba(210, 250, 235, 0.207));
+            position: relative;
+            overflow: hidden;
+        }
+
+        .animated-svg-bg svg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        /* drifting circles animation */
+        .drift-circle {
+            animation: drift 18s infinite alternate ease-in-out;
+        }
+
+        @keyframes drift {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(8%, 6%) scale(1.1);
+            }
+        }
+
+        .drift-reverse {
+            animation: driftReverse 22s infinite alternate ease-in-out;
+        }
+
+        @keyframes driftReverse {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(-7%, 9%) scale(1.2);
+            }
+        }
+
+        /* red pulse for urgency */
+        @keyframes pulse-red-alert {
+            0% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+                border-color: rgba(239, 68, 68, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 0 8px rgba(239, 68, 68, 0);
+                border-color: rgba(239, 68, 68, 0.8);
+                background: rgba(254, 226, 226, 0.8);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+                border-color: rgba(239, 68, 68, 0.3);
+            }
+        }
+
+        .animate-pulse-red {
+            animation: pulse-red-alert 2s infinite;
+        }
+
+        /* fingerprint glow pulse */
+        @keyframes glow-pulse {
+            0% {
+                text-shadow: 0 0 5px rgba(16, 185, 129, 0.4);
+                transform: scale(1);
+            }
+
+            50% {
+                text-shadow: 0 0 20px rgba(16, 185, 129, 0.8), 0 0 30px rgba(16, 185, 129, 0.6);
+                transform: scale(1.1);
+            }
+
+            100% {
+                text-shadow: 0 0 5px rgba(16, 185, 129, 0.4);
+                transform: scale(1);
+            }
+        }
+
+        .glow-pulse {
+            animation: glow-pulse 2s infinite ease-in-out;
+            display: inline-block;
+        }
+
+        /* Fix for full-height container */
+        html,
+        body {
+            height: 100%;
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        /* Mobile: transparent container, centered glass panel */
+        @media (max-width: 768px) {
+            .right-panel {
+                background: transparent !important;
+                width: 100%;
+                height: 100vh;
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                padding: 1rem !important;
+                box-sizing: border-box;
+            }
+
+            .glass-panel {
+                width: 92%;
+                max-width: 400px;
+                margin: 0 auto;
+                border-radius: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen font-sans antialiased flex">
+
+    <!-- split container: column on mobile, row on desktop - FIXED to ensure full height -->
+    <div class="flex flex-col md:flex-row w-full min-h-screen">
+
+        <!-- LEFT PANEL (split side) with animated SVG and text - HIDDEN ON MOBILE as requested -->
+        <div
+            class="animated-svg-bg relative w-full md:w-1/2 hidden md:flex flex-col items-center justify-center p-8 md:p-12 text-gray-800 order-1 md:order-none">
+            <!-- animated SVG background (floating shapes) -->
+            <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full">
+                <!-- Small green circle stays as accent -->
+                <circle cx="80" cy="120" r="70" fill="#2d7a4a" opacity="0.12" class="drift-circle" />
+
+                <!-- Large padlock (formerly circle cx="320" cy="250" r="100") -->
+                <g transform="translate(280, 200) scale(2.5)" class="drift-reverse" opacity="0.12">
+                    <path fill="#1a4d2e"
+                        d="M12 1c-3.3 0-6 2.7-6 6v4H4c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-8c0-1.1-.9-2-2-2h-2V7c0-3.3-2.7-6-6-6zm-4 6c0-2.2 1.8-4 4-4s4 1.8 4 4v4H8V7zm4 10c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z" />
+                </g>
+
+                <!-- Extra large padlock (formerly circle cx="200" cy="320" r="120") -->
+                <g transform="translate(150, 280) scale(3)" class="drift-circle" opacity="0.08">
+                    <path fill="#145a35"
+                        d="M12 1c-3.3 0-6 2.7-6 6v4H4c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-8c0-1.1-.9-2-2-2h-2V7c0-3.3-2.7-6-6-6zm-4 6c0-2.2 1.8-4 4-4s4 1.8 4 4v4H8V7zm4 10c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z" />
+                </g>
+
+                <circle cx="40" cy="300" r="60" fill="#2d7a4a" opacity="0.12" class="drift-reverse" />
+
+                <!-- Existing Padlocks updated to blue shades -->
+                <g transform="translate(50, 50) scale(1.2)" class="drift-circle" opacity="0.15">
+                    <path fill="#18673d"
+                        d="M12 1c-3.3 0-6 2.7-6 6v4H4c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-8c0-1.1-.9-2-2-2h-2V7c0-3.3-2.7-6-6-6zm-4 6c0-2.2 1.8-4 4-4s4 1.8 4 4v4H8V7zm4 10c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z" />
+                </g>
+                <g transform="translate(300, 100) scale(1.5)" class="drift-reverse" opacity="0.1">
+                    <path fill="#0f2d1a"
+                        d="M12 1c-3.3 0-6 2.7-6 6v4H4c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-8c0-1.1-.9-2-2-2h-2V7c0-3.3-2.7-6-6-6zm-4 6c0-2.2 1.8-4 4-4s4 1.8 4 4v4H8V7zm4 10c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z" />
+                </g>
+
+                <path d="M120,50 Q200,20 280,70 T380,100" stroke="#2d7a4a" stroke-width="2" opacity="0.15" fill="none"
+                    stroke-dasharray="6 8" class="drift-circle" />
+                <path d="M50,180 Q130,210 210,150 T350,180" stroke="#1a4d2e" stroke-width="3" opacity="0.12" fill="none"
+                    stroke-dasharray="10 10" class="drift-reverse" />
+                <rect x="250" y="50" width="60" height="60" fill="#2d7a4a" opacity="0.12" transform="rotate(15)"
+                    class="drift-circle" />
+            </svg>
+
+            <!-- left panel content (so it isn't empty) -->
+            <div class="relative z-10 text-center md:text-left max-w-lg">
+                <!-- icon / logo -->
+                <div class="flex justify-center md:justify-start mb-6">
+                    <img src="Mak-logo.png" alt="mak-logo" class="w-36 h-36 object-contain">
+                </div>
+                <p class="text-gray-100 text-3xl mb-8 leading-relaxed">
+                    One-time password protects your account. <br class="hidden sm:block">
+                    Enter the code sent to your email.
+                </p>
+                <div class="flex flex-wrap gap-4 justify-center md:justify-start text-sm">
+                    <!-- <span id="expiryBadge"
+                        class="bg-gray-200/50 px-5 py-2 rounded-full border border-gray-400/30 flex items-center gap-2 animate-pulse-red transition-all duration-300">
+                        <i class="fa-regular fa-clock text-red-500"></i>
+                        <span class="text-red-700 font-medium">expires in 30s</span>
+                    </span> -->
+                    <span
+                        class="bg-gray-200/50 px-7 py-3 rounded-full border border-gray-400/30 flex items-center gap-3 text-lg font-medium text-gray-100"><i
+                            class="fa-regular fa-envelope text-white text-xl"></i> Check Spam</span>
+                </div>
+                <!-- extra decorative quote -->
+                <div class="mt-12 text-gray-100/50 italic text-sm border-t border-gray-300 pt-6 hidden md:block">
+                    “two-step verification · always on”
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL - transparent on mobile, bg-white/20 on desktop -->
+        <div
+            class="right-panel w-full md:w-1/2 flex items-center justify-center p-4 md:p-6 bg-transparent md:bg-white/20 order-2 md:order-none relative min-h-screen">
+            <!-- Animated particle canvas background -->
+            <canvas id="particleCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+            <!-- glass card - FIXED: adjusted padding for better fit on all screens -->
+            <div class="glass-panel w-full max-w-md p-6 md:p-8 text-gray-800 shadow-2xl relative z-10">
+
+                <!-- Mobile Header (Visible only on mobile) -->
+                <div class="md:hidden mb-6 border-b border-gray-200 pb-4">
+                    <p class="text-gray-600 text-base leading-relaxed">
+                        Enter the code sent to your email.
+                    </p>
+                </div>
+
+                <!-- HEADER with lock -->
+                <div class="bg-transparent p-3 rounded-2xl pt-4 border border-white/30 flex items-center gap-3 mb-2">
+                    <i class="fas fa-lock text-4xl text-green-600 glow-pulse"></i>
+                    <h1 class="text-3xl md:text-4xl font-bold tracking-tight drop-shadow-md text-gray-800">
+                        Secure <span class="text-green-700">access</span>
+                    </h1>
+                </div>
+                <div class="h-1 w-20 bg-gradient-to-r from-[#10b981] to-[#059669] rounded-full mt-1 mb-4"></div>
+
+                <!-- OTP label with two icons (heading of otp field) -->
+                <label class="block text-xs uppercase tracking-[0.2em] text-gray-600 mb-2 ml-1 flex items-center gap-2">
+                    <i class="fa-regular fa-circle-check text-[#10b981]"></i>
+                    <span>One-Time-Password (OTP)</span>
+                    <i class="fa-regular fa-mobile-notch text-[#10b981] ml-1" style="font-size: 1.1rem;"></i>
+                </label>
+
+                <!-- INPUT FIELD -->
+                <input type="text" maxlength="8" placeholder="••••••••"
+                    class="otp-input green-focus-ring w-full bg-white border rounded-2xl py-3 md:py-4 px-5 text-xl tracking-[0.5em] font-mono text-[#064e3b] placeholder:text-gray-400 backdrop-blur-sm transition-all duration-300"
+                    value="">
+
+                <!-- SUBMIT BUTTON (3D + loader) -->
+                <div class="mt-6 relative group">
+                    <button id="submitBtn"
+                        class="btn-3d w-full bg-gradient-to-b from-[#10b981] to-[#059669] text-white text-xl md:text-2xl font-bold py-4 md:py-5 rounded-2xl border border-[#10b981]/40 tracking-widest uppercase shadow-emerald-500/20 flex items-center justify-center gap-3 transition-all">
+                        <span id="btnText">Submit</span>
+                        <span id="btnLoader" class="spinner hidden"></span>
+                        <i
+                            class="fa-regular fa-paper-plane text-white text-xl group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                </div>
+
+                <!-- RESET LOGIN with icons -->
+                <div class="mt-4 text-center">
+                    <button id="resetBtn"
+                        class="btn-3d inline-block bg-gray-200/50 px-6 md:px-8 py-2 md:py-3 rounded-xl text-[#10b981] border border-[#10b981]/30 text-xs md:text-sm font-semibold tracking-wider backdrop-blur-sm hover:bg-gray-200/70 transition-all shadow-lg">
+                        <i class="fa-solid fa-rotate mr-2 text-[#10b981]"></i>Reset Login
+                    </button>
+                </div>
+
+                <!-- "● Need Help?" with bullet -->
+                <div
+                    class="mt-6 flex items-center gap-3 text-gray-700 border-t border-gray-300 pt-5 text-xs md:text-sm">
+                    <span class="text-[#10b981] text-xl leading-4">●</span>
+                    <a href="https://support.mak.ac.ug/" class="need-help-link text-sm md:text-base font-medium">Need
+                        Help?</a>
+                    <!-- <span class="flex-1 text-right text-gray-400 text-[0.6rem] md:text-[0.7rem] tracking-wider">● support</span> -->
+                </div>
+
+                <!-- FOOTER TEXT exactly -->
+                <div class="mt-4 text-center text-xs text-gray-400 border-t border-gray-300 pt-4 italic">
+                    We build for the future.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- interactive loader simulation (unchanged, preserves all functionality) -->
+    <script>
+        (function () {
+            const submitBtn = document.getElementById('submitBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const btnText = document.getElementById('btnText');
+            const btnLoader = document.getElementById('btnLoader');
+            const otpInput = document.querySelector('input[type="text"]');
+
+            function simulateAsyncAction(button) {
+                if (button.id === 'submitBtn') {
+                    submitBtn.classList.add('btn-loading', 'opacity-80');
+                    btnText.textContent = 'verifying';
+                    btnLoader.classList.remove('hidden');
+                    submitBtn.style.pointerEvents = 'none';
+                    setTimeout(() => {
+                        submitBtn.classList.remove('btn-loading', 'opacity-80');
+                        btnText.textContent = 'Submit';
+                        btnLoader.classList.add('hidden');
+                        submitBtn.style.pointerEvents = 'auto';
+                        otpInput.style.borderColor = '#2ecc71';
+                        setTimeout(() => otpInput.style.borderColor = '', 400);
+                    }, 2200);
+                } else if (button.id === 'resetBtn') {
+                    const originalHtml = resetBtn.innerHTML;
+                    resetBtn.innerHTML = '<i class="fa-regular fa-spinner-third animate-spin mr-2 text-[#10b981]"></i> reseting..';
+                    resetBtn.classList.add('btn-loading');
+                    resetBtn.style.pointerEvents = 'none';
+                    setTimeout(() => {
+                        resetBtn.innerHTML = originalHtml;
+                        resetBtn.classList.remove('btn-loading');
+                        resetBtn.style.pointerEvents = 'auto';
+                    }, 1800);
+                }
+            }
+
+            submitBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                simulateAsyncAction(submitBtn);
+            });
+
+            resetBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                simulateAsyncAction(resetBtn);
+            });
+
+            otpInput.addEventListener('input', function () {
+                this.style.transition = 'box-shadow 0.2s';
+                this.style.boxShadow = '0 0 12px rgba(16, 185, 129, 0.3)';
+                setTimeout(() => this.style.boxShadow = '', 300);
+            });
+        })();
+    </script>
+
+    <style>
+        /* ensure glass panel looks good on right */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(16px) saturate(200%);
+        }
+
+        input::placeholder {
+            color: #9ca3af;
+            font-weight: 300;
+            letter-spacing: 0.3em;
+        }
+
+        #resetBtn.btn-3d {
+            box-shadow: 0 6px 0 rgba(5, 150, 105, 0.2), 0 8px 14px rgba(0, 0, 0, 0.05);
+        }
+
+        #resetBtn.btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(5, 150, 105, 0.2), 0 6px 14px rgba(0, 0, 0, 0.03);
+        }
+
+        /* Additional fix for very small devices */
+        @media (max-width: 380px) {
+            .glass-panel {
+                padding: 1rem;
+            }
+
+            .glass-panel h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+
+    <!-- Particle Animation Script -->
+    <script>
+        class Particle {
+            constructor(x, y, canvas) {
+                this.x = x;
+                this.y = y;
+                this.canvas = canvas;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = (Math.random() - 0.5) * 1.5;
+                this.speedY = (Math.random() - 0.5) * 1.5;
+                this.opacity = Math.random() * 0.5 + 0.5;
+                this.pulsePhase = Math.random() * Math.PI * 2;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                // Wrap around edges
+                if (this.x < 0) this.x = this.canvas.width;
+                if (this.x > this.canvas.width) this.x = 0;
+                if (this.y < 0) this.y = this.canvas.height;
+                if (this.y > this.canvas.height) this.y = 0;
+
+                // Pulse animation
+                this.pulsePhase += 0.02;
+                this.opacity = Math.sin(this.pulsePhase) * 0.25 + 0.85;
+            }
+
+            draw(ctx) {
+                ctx.fillStyle = `rgba(6, 78, 59, ${this.opacity})`;
+                ctx.shadowColor = 'transparent';
+                ctx.shadowBlur = 0;
+                ctx.shadowOffsetX = 0;
+                ctx.shadowOffsetY = 0;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationId;
+
+        function resizeCanvas() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+        }
+
+        function initParticles() {
+            particles = [];
+            const particleCount = Math.floor((canvas.width * canvas.height) / 12000);
+            for (let i = 0; i < particleCount; i++) {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height;
+                particles.push(new Particle(x, y, canvas));
+            }
+        }
+
+        function drawConnections() {
+            ctx.strokeStyle = 'rgba(6, 78, 59, 0.5)';
+            ctx.lineWidth = 1.5;
+
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < 150) {
+                        const opacity = (1 - distance / 150) * 0.4;
+                        ctx.strokeStyle = `rgba(6, 78, 59, ${opacity})`;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Update and draw particles
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw(ctx);
+            }
+
+            // Draw connections
+            drawConnections();
+
+            animationId = requestAnimationFrame(animate);
+        }
+
+        // Initialize when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                resizeCanvas();
+                initParticles();
+                animate();
+            });
+        } else {
+            resizeCanvas();
+            initParticles();
+            animate();
+        }
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            initParticles();
+        });
+    </script>
+</body>
+
+</html>
